@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unit 6.3 — The Phases of the Moon</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── CSS VARIABLES ─── */
+:root {
+  --nav-w: 100px;
+  --space-black: #04040f;
+  --space-deep: #07091a;
+  --space-mid: #0d1130;
+  --space-blue: #111840;
+  --moon-grey: #c8bfa0;
+  --moon-lit: #fff5c0;
+  --moon-dark: #1a1225;
+  --gold: #f5c842;
+  --gold-dim: #c9a230;
+  --cyan: #4dd9f5;
+  --cyan-dim: #2aacca;
+  --purple: #8b5cf6;
+  --purple-dim: #6d40d4;
+  --green: #34d399;
+  --green-dim: #059669;
+  --red: #f87171;
+  --orange: #fb923c;
+  --white: #f0eef8;
+  --text: #e8e2f5;
+  --text-dim: #a09ac0;
+  --card-bg: rgba(255,255,255,0.05);
+  --card-border: rgba(255,255,255,0.1);
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  height: 100%;
+  height: 100dvh;
+}
+
+body {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+  color: var(--text);
+  background: var(--space-black);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ─── STARFIELD BACKGROUND ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 40% 8%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 22%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 50%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 80% 12%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 35%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 60% 75%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 90%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 95% 80%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 95%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 30%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(2px 2px at 50% 60%, rgba(200,200,255,0.6) 0%, transparent 100%),
+    linear-gradient(180deg, #04040f 0%, #07091a 40%, #0a0d20 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── MOON CRATER BACKGROUND (right side accent) ─── */
+body::after {
+  content: '';
+  position: fixed;
+  right: -120px;
+  bottom: -80px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 38%, rgba(255,255,255,0.04) 0%, transparent 12%),
+    radial-gradient(circle at 60% 25%, rgba(255,255,255,0.03) 0%, transparent 8%),
+    radial-gradient(circle at 20% 60%, rgba(255,255,255,0.03) 0%, transparent 15%),
+    radial-gradient(circle at 70% 65%, rgba(255,255,255,0.02) 0%, transparent 10%),
+    radial-gradient(circle at 50% 50%, rgba(200,191,160,0.06) 0%, rgba(100,90,70,0.04) 60%, transparent 100%);
+  border: 1px solid rgba(200,191,160,0.08);
+  box-shadow:
+    inset -20px -20px 60px rgba(0,0,0,0.8),
+    inset 10px 10px 40px rgba(200,191,160,0.04),
+    0 0 100px rgba(200,191,160,0.05);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── SIDEBAR ─── */
+#sidebar {
+  width: var(--nav-w);
+  height: 100%;
+  background: rgba(7,9,26,0.96);
+  border-right: 1px solid rgba(77,217,245,0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 16px;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+  z-index: 100;
+  box-shadow: 2px 0 20px rgba(0,0,0,0.6);
+}
+
+.sidebar-header {
+  text-align: center;
+  padding: 4px 8px 10px;
+  border-bottom: 1px solid rgba(77,217,245,0.15);
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.sidebar-header .unit-label {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sidebar-header .moon-icon {
+  font-size: 28px;
+  display: block;
+  margin: 4px 0 2px;
+  filter: drop-shadow(0 0 8px rgba(245,200,66,0.5));
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  min-height: 72px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  gap: 4px;
+  padding: 8px 4px;
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+}
+
+.nav-btn:hover { background: rgba(77,217,245,0.08); border-color: rgba(77,217,245,0.2); }
+.nav-btn.active {
+  background: rgba(77,217,245,0.15);
+  border-color: rgba(77,217,245,0.4);
+  box-shadow: 0 0 16px rgba(77,217,245,0.15);
+}
+
+.nav-btn .nav-icon { font-size: 26px; line-height: 1; }
+.nav-btn .nav-label {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.2;
+}
+.nav-btn.active .nav-label { color: var(--cyan); }
+
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  margin-top: 2px;
+  transition: all .3s ease;
+}
+.nav-dot.done { background: var(--green); border-color: var(--green); box-shadow: 0 0 6px rgba(52,211,153,0.6); }
+
+/* ─── MAIN CONTENT ─── */
+#main {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  padding: 24px 24px 0;
+  padding-bottom: calc(220px + env(safe-area-inset-bottom, 0px));
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── SECTION PAGES ─── */
+.section-page { display: none; }
+.section-page.active {
+  display: block;
+  animation: fadeIn .35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-tag {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.15;
+  text-shadow: 0 0 30px rgba(77,217,245,0.3);
+}
+
+.section-title span { color: var(--gold); }
+
+.section-sub {
+  font-size: 15px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(10px);
+  margin-bottom: 18px;
+}
+
+.card-title {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: #111840;
+  color: #fff;
+  border-radius: 50px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 800;
+  z-index: 9999;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+  white-space: nowrap;
+  border: 1px solid rgba(77,217,245,0.3);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  font-family: 'Nunito', sans-serif;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.toast-correct { border-color: var(--green); }
+#toast.toast-wrong { border-color: var(--red); }
+
+/* ─── SHAKE ANIMATION ─── */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.shake { animation: shake .4s ease; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes pulse-glow {
+  0%,100% { box-shadow: 0 0 10px rgba(245,200,66,0.3); }
+  50% { box-shadow: 0 0 24px rgba(245,200,66,0.7); }
+}
+
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes earth-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ─── BTN ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  min-height: 48px;
+  border-radius: 50px;
+  border: none;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+  color: var(--space-deep);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(77,217,245,0.4); }
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  color: var(--space-deep);
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,200,66,0.4); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: var(--white); }
+
+.btn-sm { padding: 8px 16px; min-height: 40px; font-size: 12px; }
+
+/* ════════════════════════════════════
+   SECTION 0 — INTRODUCTION
+════════════════════════════════════ */
+.intro-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+
+.intro-moon-anim {
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+  animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(255,245,192,0.5));
+}
+
+.intro-text h2 {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.intro-text p {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.big-question {
+  background: linear-gradient(135deg, rgba(245,200,66,0.1), rgba(77,217,245,0.08));
+  border: 1px solid rgba(245,200,66,0.3);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.big-question .bq-icon { font-size: 32px; flex-shrink: 0; }
+.big-question p {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.4;
+}
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.vocab-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.vocab-card:hover { background: rgba(77,217,245,0.08); border-color: rgba(77,217,245,0.3); }
+.vocab-card.flipped { border-color: var(--cyan); background: rgba(77,217,245,0.1); }
+
+.vocab-word {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.vocab-def {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  display: none;
+}
+.vocab-card.flipped .vocab-def { display: block; color: var(--text); }
+.vocab-hint { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-style: italic; }
+
+.key-facts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--cyan);
+}
+.fact-item:nth-child(2) { border-left-color: var(--gold); }
+.fact-item:nth-child(3) { border-left-color: var(--purple); }
+
+.fact-icon { font-size: 22px; flex-shrink: 0; }
+.fact-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+.fact-text strong { color: var(--white); }
+
+/* ════════════════════════════════════
+   SECTION 1 — EARTH & MOON MOVEMENT
+════════════════════════════════════ */
+.orbit-diagram-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0;
+}
+
+#orbitCanvas {
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.info-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-bubble {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.info-bubble.cyan { background: rgba(77,217,245,0.08); border: 1px solid rgba(77,217,245,0.25); }
+.info-bubble.gold { background: rgba(245,200,66,0.08); border: 1px solid rgba(245,200,66,0.25); }
+.info-bubble.purple { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25); }
+.info-bubble .ib-icon { font-size: 26px; flex-shrink: 0; }
+.info-bubble .ib-text strong { color: var(--white); }
+
+/* ════════════════════════════════════
+   SECTION 2 — MOON PHASES
+════════════════════════════════════ */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.phase-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.phase-card:hover { transform: translateY(-4px); border-color: rgba(245,200,66,0.4); background: rgba(245,200,66,0.06); }
+.phase-card.selected { border-color: var(--gold); background: rgba(245,200,66,0.1); box-shadow: 0 0 20px rgba(245,200,66,0.2); }
+
+.phase-moon-svg { display: block; margin: 0 auto 10px; }
+.phase-name { font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 800; color: var(--white); margin-bottom: 4px; line-height: 1.3; }
+.phase-num { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+
+.phase-detail-panel {
+  background: rgba(245,200,66,0.06);
+  border: 1px solid rgba(245,200,66,0.25);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-top: 4px;
+  display: none;
+}
+.phase-detail-panel.active { display: block; animation: fadeIn .25s ease; }
+
+.phase-detail-panel h3 {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.phase-detail-panel p { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+/* MATCH ACTIVITY */
+.match-wrap {
+  display: flex;
+  gap: 20px;
+  margin-top: 4px;
+}
+
+.match-images {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-names {
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-img-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+}
+
+.match-img-row svg { flex-shrink: 0; }
+
+.match-drop-zone {
+  flex: 1;
+  min-height: 52px;
+  border-radius: var(--radius-sm);
+  border: 2px dashed rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+  transition: all .2s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.match-drop-zone.drag-over { border-color: var(--gold); background: rgba(245,200,66,0.1); }
+.match-drop-zone.placed { border-style: solid; border-color: var(--cyan); background: rgba(77,217,245,0.08); color: var(--white); }
+.match-drop-zone.correct { border-color: var(--green) !important; background: rgba(52,211,153,0.1) !important; color: var(--green) !important; }
+.match-drop-zone.incorrect { border-color: var(--red) !important; background: rgba(248,113,113,0.08) !important; }
+
+.name-chip {
+  min-height: 52px;
+  border-radius: var(--radius-sm);
+  background: rgba(77,217,245,0.1);
+  border: 1px solid rgba(77,217,245,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cyan);
+  cursor: grab;
+  transition: all .2s ease;
+  text-align: center;
+  line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-family: 'Exo 2', sans-serif;
+  user-select: none;
+}
+
+.name-chip:hover { background: rgba(77,217,245,0.18); transform: scale(1.02); }
+.name-chip.selected { background: var(--cyan); color: var(--space-deep); box-shadow: 0 0 12px rgba(77,217,245,0.5); }
+.name-chip.used { opacity: 0.3; cursor: default; pointer-events: none; }
+
+/* ════════════════════════════════════
+   SECTION 3 — MODEL ACTIVITY
+════════════════════════════════════ */
+.model-wrap {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.model-diagram-wrap {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+#modelCanvas {
+  max-width: 360px;
+  width: 100%;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.model-info-panel {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.model-phase-display {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.model-phase-display .mpd-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.model-phase-display .mpd-name {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--gold);
+  margin: 10px 0 6px;
+}
+.model-phase-display .mpd-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.model-positions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pos-btn {
+  flex: 1;
+  min-width: 70px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  padding: 6px 8px;
+  text-align: center;
+  line-height: 1.3;
+}
+.pos-btn:hover { background: rgba(245,200,66,0.1); border-color: rgba(245,200,66,0.3); color: var(--gold); }
+.pos-btn.active { background: rgba(245,200,66,0.15); border-color: var(--gold); color: var(--gold); }
+.pos-btn.explored { border-color: rgba(52,211,153,0.4); }
+
+/* ════════════════════════════════════
+   SECTION 4 — OBSERVATION TABLE
+════════════════════════════════════ */
+.obs-table-wrap {
+  overflow-x: auto;
+}
+
+.obs-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.obs-table th {
+  background: rgba(77,217,245,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 12px 16px;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--cyan);
+  text-align: center;
+}
+
+.obs-table td {
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 10px 12px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.obs-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.obs-table tr:hover td { background: rgba(245,200,66,0.04); }
+
+.obs-table td.pos-cell {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.obs-table td.moon-cell svg { display: block; margin: 0 auto; }
+
+.phase-select {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+  min-width: 160px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a09ac0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.phase-select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(77,217,245,0.2); }
+.phase-select option { background: #0d1130; color: var(--white); }
+.phase-select.correct-ans { border-color: var(--green); background-color: rgba(52,211,153,0.1); color: var(--green); }
+.phase-select.wrong-ans { border-color: var(--red); background-color: rgba(248,113,113,0.08); }
+
+.obs-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* ════════════════════════════════════
+   SECTION 5 — QUIZ
+════════════════════════════════════ */
+.quiz-progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+
+.quiz-q-num {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.quiz-question {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  min-height: 56px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: all .2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.quiz-opt:hover { background: rgba(77,217,245,0.08); border-color: rgba(77,217,245,0.3); }
+.quiz-opt.selected { background: rgba(77,217,245,0.12); border-color: var(--cyan); color: var(--white); }
+.quiz-opt.correct { background: rgba(52,211,153,0.12) !important; border-color: var(--green) !important; color: var(--green) !important; }
+.quiz-opt.wrong { background: rgba(248,113,113,0.1) !important; border-color: var(--red) !important; color: var(--red) !important; }
+.quiz-opt.reveal-correct { background: rgba(52,211,153,0.08) !important; border-color: rgba(52,211,153,0.4) !important; color: var(--green) !important; }
+.quiz-opt.disabled { pointer-events: none; opacity: 0.7; }
+
+.opt-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.quiz-feedback {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  display: none;
+}
+.quiz-feedback.show { display: block; animation: fadeIn .2s ease; }
+.quiz-feedback.correct { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--green); }
+.quiz-feedback.wrong { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); color: var(--red); }
+
+.quiz-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.quiz-score-card {
+  text-align: center;
+  padding: 32px 24px;
+}
+
+.quiz-score-big {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(245,200,66,0.5);
+  animation: pulse-glow 2s ease infinite;
+  display: block;
+}
+
+.quiz-score-label {
+  font-size: 18px;
+  color: var(--text-dim);
+  margin: 8px 0 16px;
+  font-weight: 700;
+}
+
+.quiz-score-stars {
+  font-size: 36px;
+  margin-bottom: 20px;
+  letter-spacing: 4px;
+}
+
+.quiz-score-msg {
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 680px) {
+  :root { --nav-w: 70px; }
+  #main { padding: 16px 14px 0; padding-bottom: calc(220px + env(safe-area-inset-bottom,0px)); }
+  .nav-btn { width: 60px; min-height: 60px; }
+  .nav-btn .nav-label { font-size: 8px; }
+  .phases-grid { grid-template-columns: repeat(2, 1fr); }
+  .match-wrap { flex-direction: column; }
+  .match-names { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .name-chip { flex: 1; min-width: 80px; }
+  .model-wrap { flex-direction: column; }
+  .model-info-panel { width: 100%; }
+  .section-title { font-size: 22px; }
+  .vocab-grid { grid-template-columns: 1fr; }
+  .intro-hero { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <span class="unit-label">Unit 6.3</span>
+    <span class="moon-icon">🌙</span>
+    <span class="unit-label">Science</span>
+  </div>
+
+  <button class="nav-btn active" data-section="0" onclick="navigate(0)">
+    <span class="nav-icon">🚀</span>
+    <span class="nav-label">Intro</span>
+    <span class="nav-dot" id="dot-0"></span>
+  </button>
+
+  <button class="nav-btn" data-section="1" onclick="navigate(1)">
+    <span class="nav-icon">🌍</span>
+    <span class="nav-label">Movement</span>
+    <span class="nav-dot" id="dot-1"></span>
+  </button>
+
+  <button class="nav-btn" data-section="2" onclick="navigate(2)">
+    <span class="nav-icon">🌓</span>
+    <span class="nav-label">Phases</span>
+    <span class="nav-dot" id="dot-2"></span>
+  </button>
+
+  <button class="nav-btn" data-section="3" onclick="navigate(3)">
+    <span class="nav-icon">🔭</span>
+    <span class="nav-label">Model</span>
+    <span class="nav-dot" id="dot-3"></span>
+  </button>
+
+  <button class="nav-btn" data-section="4" onclick="navigate(4)">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Record</span>
+    <span class="nav-dot" id="dot-4"></span>
+  </button>
+
+  <button class="nav-btn" data-section="5" onclick="navigate(5)">
+    <span class="nav-icon">⭐</span>
+    <span class="nav-label">Quiz</span>
+    <span class="nav-dot" id="dot-5"></span>
+  </button>
+</nav>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main id="main">
+
+  <!-- ══════════════════════════════════
+       SECTION 0 — INTRODUCTION
+  ══════════════════════════════════ -->
+  <section class="section-page active" id="section-0">
+    <div class="section-header">
+      <div class="section-tag">Cambridge Primary Science · Grade 3</div>
+      <h1 class="section-title">The Phases of the <span>Moon</span></h1>
+      <p class="section-sub">Unit 6.3 · Pages 167–169</p>
+    </div>
+
+    <div class="intro-hero">
+      <svg class="intro-moon-anim" viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="moonGrad" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#fff5c0"/>
+            <stop offset="60%" stop-color="#e8d88a"/>
+            <stop offset="100%" stop-color="#c9a230"/>
+          </radialGradient>
+        </defs>
+        <circle r="46" fill="url(#moonGrad)" opacity="0.95"/>
+        <circle cx="-10" cy="-8" r="7" fill="rgba(0,0,0,0.08)"/>
+        <circle cx="14" cy="12" r="5" fill="rgba(0,0,0,0.07)"/>
+        <circle cx="-18" cy="16" r="4" fill="rgba(0,0,0,0.06)"/>
+        <circle cx="8" cy="-20" r="6" fill="rgba(0,0,0,0.05)"/>
+        <circle cx="-5" cy="28" r="3" fill="rgba(0,0,0,0.06)"/>
+      </svg>
+      <div class="intro-text">
+        <h2>Hello, Space Explorer! 🚀</h2>
+        <p>Have you ever looked up at the sky and noticed the Moon looks different each night? Sometimes it looks like a full circle, sometimes like a thin banana shape! Today we will find out <strong>why</strong> this happens.</p>
+      </div>
+    </div>
+
+    <div class="big-question">
+      <span class="bq-icon">🤔</span>
+      <p>Big Question: Why does the Moon appear to change shape every night?</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Learning Goals</div>
+      <div class="key-facts-list">
+        <div class="fact-item">
+          <span class="fact-icon">🌙</span>
+          <span class="fact-text"><strong>Learn</strong> why the Moon appears to change shape from Earth.</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-icon">🌍</span>
+          <span class="fact-text"><strong>Describe</strong> how the Earth and Moon move through space.</span>
+        </div>
+        <div class="fact-item">
+          <span class="fact-icon">🔭</span>
+          <span class="fact-text"><strong>Explore</strong> a model to see why different Moon shapes appear.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📚 Key Vocabulary — Tap each card!</div>
+      <div class="vocab-grid">
+        <div class="vocab-card" id="vc0" onclick="flipVocab(0)">
+          <div class="vocab-word">🌙 Phase</div>
+          <div class="vocab-def">A phase is one of the shapes the Moon appears to have as seen from Earth. There are 8 main phases.</div>
+          <div class="vocab-hint">Tap to see the meaning →</div>
+        </div>
+        <div class="vocab-card" id="vc1" onclick="flipVocab(1)">
+          <div class="vocab-word">🔄 Orbit</div>
+          <div class="vocab-def">To orbit means to travel in a curved path around something. The Moon orbits the Earth, and the Earth orbits the Sun!</div>
+          <div class="vocab-hint">Tap to see the meaning →</div>
+        </div>
+        <div class="vocab-card" id="vc2" onclick="flipVocab(2)">
+          <div class="vocab-word">☀️ Reflect</div>
+          <div class="vocab-def">To reflect means to bounce light off a surface. The Moon does not make its own light — it reflects light from the Sun.</div>
+          <div class="vocab-hint">Tap to see the meaning →</div>
+        </div>
+        <div class="vocab-card" id="vc3" onclick="flipVocab(3)">
+          <div class="vocab-word">🌑 Crescent</div>
+          <div class="vocab-def">A crescent is a thin curved shape, like a banana. We see a crescent moon when only a small part of the Moon's lit side faces us.</div>
+          <div class="vocab-hint">Tap to see the meaning →</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+      <button class="btn btn-gold" onclick="navigate(1)">Next: Movement 🌍</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SECTION 1 — EARTH & MOON MOVEMENT
+  ══════════════════════════════════ -->
+  <section class="section-page" id="section-1">
+    <div class="section-header">
+      <div class="section-tag">Section 2 of 6</div>
+      <h1 class="section-title">Earth & Moon <span>Movement</span></h1>
+      <p class="section-sub">Why does the Moon appear to move across the sky?</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎬 Watch the Orbit Diagram</div>
+      <div class="orbit-diagram-wrap">
+        <canvas id="orbitCanvas" width="480" height="380"></canvas>
+      </div>
+      <div style="text-align:center; margin-top:8px;">
+        <button class="btn btn-sm btn-ghost" id="pauseOrbitBtn" onclick="toggleOrbit()">⏸ Pause</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📡 Key Facts</div>
+      <div class="info-bubbles">
+        <div class="info-bubble cyan">
+          <span class="ib-icon">☀️</span>
+          <span class="ib-text"><strong>The Sun</strong> is a huge ball of burning gas that gives off light and heat. The Sun stays still — the Earth moves around it!</span>
+        </div>
+        <div class="info-bubble gold">
+          <span class="ib-icon">🌍</span>
+          <span class="ib-text"><strong>The Earth</strong> spins on its axis once every <strong>24 hours</strong> (one day). It also orbits the Sun once every <strong>365 days</strong> (one year).</span>
+        </div>
+        <div class="info-bubble purple">
+          <span class="ib-icon">🌙</span>
+          <span class="ib-text"><strong>The Moon</strong> orbits (goes around) the Earth once every <strong>28 days</strong> (about one month). It does NOT make its own light — it reflects sunlight!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 Why does the Moon seem to move?</div>
+      <p style="font-size:15px; color:var(--text); line-height:1.7;">
+        Because the <strong style="color:var(--cyan)">Earth spins</strong>, the Moon appears to rise in the east and set in the west — just like the Sun! But the Moon is also slowly <strong style="color:var(--gold)">orbiting the Earth</strong>, so its position in the sky changes a little each night. Over 28 days, the Moon travels all the way around the Earth.
+      </p>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="navigate(0)">← Back</button>
+      <button class="btn btn-gold" onclick="navigate(2)">Next: Phases 🌓</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SECTION 2 — MOON PHASES
+  ══════════════════════════════════ -->
+  <section class="section-page" id="section-2">
+    <div class="section-header">
+      <div class="section-tag">Section 3 of 6</div>
+      <h1 class="section-title">The 8 <span>Phases</span> of the Moon</h1>
+      <p class="section-sub">Tap each phase to learn more about it!</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌑 All 8 Phases — Tap to Explore</div>
+      <div class="phases-grid" id="phasesGrid"></div>
+      <div class="phase-detail-panel" id="phaseDetail">
+        <h3 id="pdName"></h3>
+        <p id="pdDesc"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎮 Match Activity — Drag the name to the correct Moon!</div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:14px;">
+        <strong>Mouse:</strong> drag a name and drop it on the matching Moon shape. &nbsp;
+        <strong>Touch:</strong> tap a name to select it (it turns blue), then tap the correct Moon box.
+      </p>
+      <div class="match-wrap" id="matchWrap">
+        <div class="match-images" id="matchImages"></div>
+        <div class="match-names" id="matchNames"></div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="checkMatch()">✅ Check Answers</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetMatch()">🔄 Reset</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="navigate(1)">← Back</button>
+      <button class="btn btn-gold" onclick="navigate(3)">Next: Model 🔭</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SECTION 3 — MODEL ACTIVITY
+  ══════════════════════════════════ -->
+  <section class="section-page" id="section-3">
+    <div class="section-header">
+      <div class="section-tag">Section 4 of 6</div>
+      <h1 class="section-title">Make a <span>Model</span></h1>
+      <p class="section-sub">Click or tap each Moon position to see how it looks from Earth!</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔭 Interactive Model — Tap a Position</div>
+      <div class="model-wrap">
+        <div class="model-diagram-wrap">
+          <canvas id="modelCanvas" width="360" height="360" onclick="handleModelClick(event)"></canvas>
+        </div>
+        <div class="model-info-panel">
+          <div class="model-phase-display">
+            <div class="mpd-label">Moon Phase Seen from Earth</div>
+            <div id="mpdSvg" style="display:flex; justify-content:center; margin:10px 0;"></div>
+            <div class="mpd-name" id="mpdName">Tap a position!</div>
+            <div class="mpd-desc" id="mpdDesc">Click on one of the 8 Moon positions on the diagram to see what phase you would see from Earth.</div>
+          </div>
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:8px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">Quick Select:</div>
+          <div class="model-positions" id="modelPositions"></div>
+        </div>
+      </div>
+      <div id="modelProgress" style="text-align:center; margin-top:14px; font-size:13px; color:var(--text-dim); font-weight:700;">
+        Explored: <span id="exploredCount">0</span> / 8 positions
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 Why does the shape change?</div>
+      <p style="font-size:15px; color:var(--text); line-height:1.7;">
+        The Moon does <strong style="color:var(--red)">NOT</strong> actually change shape! The Moon is always a sphere (ball). 
+        What changes is <strong style="color:var(--gold)">how much of the lit half we can see</strong> from Earth.
+        As the Moon orbits Earth, we see different amounts of the sunlit side. This gives us the different phases!
+      </p>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="navigate(2)">← Back</button>
+      <button class="btn btn-gold" onclick="navigate(4)">Next: Record 📋</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SECTION 4 — OBSERVATION TABLE
+  ══════════════════════════════════ -->
+  <section class="section-page" id="section-4">
+    <div class="section-header">
+      <div class="section-tag">Section 5 of 6</div>
+      <h1 class="section-title">Record <span>Observations</span></h1>
+      <p class="section-sub">Fill in the table — choose the correct Moon phase name for each position!</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Observation Table</div>
+      <p class="obs-note" style="margin-bottom:14px;">Look at each Moon shape and select the correct phase name from the dropdown.</p>
+      <div class="obs-table-wrap">
+        <table class="obs-table" id="obsTable">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Moon Shape Seen</th>
+              <th>Phase Name</th>
+              <th>Lit Side</th>
+            </tr>
+          </thead>
+          <tbody id="obsTableBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="checkObsTable()">✅ Check Answers</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetObsTable()">🔄 Reset Table</button>
+      </div>
+      <div id="obsScore" style="display:none; margin-top:14px; padding:14px 18px; border-radius:var(--radius-sm); font-family:'Exo 2',sans-serif; font-weight:800; font-size:15px;"></div>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="navigate(3)">← Back</button>
+      <button class="btn btn-gold" onclick="navigate(5)">Next: Quiz ⭐</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       SECTION 5 — QUIZ
+  ══════════════════════════════════ -->
+  <section class="section-page" id="section-5">
+    <div class="section-header">
+      <div class="section-tag">Section 6 of 6</div>
+      <h1 class="section-title">Knowledge <span>Quiz</span> ⭐</h1>
+      <p class="section-sub">Let's see what you've learned!</p>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+
+    <div style="display:flex; gap:12px; justify-content:flex-start; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="navigate(4)">← Back</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════
+     STATE
+  ══════════════════════════════════ */
+  const state = {
+    currentSection: 0,
+    sectionDone: [false, false, false, false, false, false],
+    vocabFlipped: new Set(),
+    // orbit
+    orbitPaused: false,
+    orbitAngle: 0,
+    orbitFrame: null,
+    // phases match
+    selectedChip: null,
+    matchPlacements: {}, // zoneId → chipId
+    // model
+    modelSelected: -1,
+    modelExplored: new Set(),
+    // obs table
+    // quiz
+    quizIdx: 0,
+    quizScore: 0,
+    quizAnswered: false,
+  };
+
+  /* ══════════════════════════════════
+     MOON PHASE DATA
+  ══════════════════════════════════ */
+  const PHASES = [
+    {
+      name: 'New Moon',
+      emoji: '🌑',
+      desc: 'The Moon is between the Earth and Sun. The lit side faces away from Earth, so we cannot see the Moon at all! The sky looks very dark.',
+      litSide: 'Not visible',
+      visPercent: 0,
+    },
+    {
+      name: 'Waxing Crescent',
+      emoji: '🌒',
+      desc: 'A small sliver of the right side of the Moon becomes visible. "Waxing" means growing bigger. The lit part is getting larger each night!',
+      litSide: 'Right (small sliver)',
+      visPercent: 25,
+    },
+    {
+      name: 'First Quarter',
+      emoji: '🌓',
+      desc: 'Exactly half of the Moon (the right half) is lit up and visible. The Moon has completed one quarter of its journey around Earth.',
+      litSide: 'Right half',
+      visPercent: 50,
+    },
+    {
+      name: 'Waxing Gibbous',
+      emoji: '🌔',
+      desc: 'More than half of the Moon is now visible on the right side. "Gibbous" means more than half. It is getting close to a Full Moon!',
+      litSide: 'Right (mostly)',
+      visPercent: 75,
+    },
+    {
+      name: 'Full Moon',
+      emoji: '🌕',
+      desc: 'The whole face of the Moon is lit up! The Earth is between the Sun and Moon, so we can see the entire lit side. The night is very bright!',
+      litSide: 'All sides (fully lit)',
+      visPercent: 100,
+    },
+    {
+      name: 'Waning Gibbous',
+      emoji: '🌖',
+      desc: 'More than half the Moon is still visible, but now on the left side. "Waning" means getting smaller. The lit part shrinks each night.',
+      litSide: 'Left (mostly)',
+      visPercent: 75,
+    },
+    {
+      name: 'Last Quarter',
+      emoji: '🌗',
+      desc: 'The left half of the Moon is lit up. The Moon has done three quarters of its journey around Earth. It looks like a mirror of the First Quarter!',
+      litSide: 'Left half',
+      visPercent: 50,
+    },
+    {
+      name: 'Waning Crescent',
+      emoji: '🌘',
+      desc: 'Only a thin sliver on the left is now visible. The Moon is nearly back to a New Moon. After this, the cycle starts again in about 28 days!',
+      litSide: 'Left (small sliver)',
+      visPercent: 25,
+    },
+  ];
+
+  /* ══════════════════════════════════
+     SVG MOON PHASE RENDERER
+  ══════════════════════════════════ */
+  function moonPhaseSVG(phaseIdx, size) {
+    size = size || 80;
+    const R = Math.floor(size / 2) - 3;
+    const litFill = '#fff5c0';
+    const moonSurface = '#2a2040';
+    const rimColor = '#c8bfa0';
+    const glowColor = 'rgba(255,245,192,0.15)';
+
+    let inner = '';
+    let craterHTML = '';
+
+    function makeCraters(lit) {
+      // Small decorative craters on the lit portion
+      const craters = [
+        {cx:-R*0.18, cy:-R*0.12, r:R*0.09, op:0.15},
+        {cx: R*0.22, cy: R*0.18, r:R*0.07, op:0.12},
+        {cx:-R*0.28, cy: R*0.25, r:R*0.06, op:0.10},
+        {cx: R*0.08, cy:-R*0.32, r:R*0.08, op:0.13},
+      ];
+      if (!lit) return '';
+      return craters.map(c =>
+        `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="rgba(0,0,0,${c.op})"/>`
+      ).join('');
+    }
+
+    if (phaseIdx === 0) {
+      // New Moon: very dark with faint rim
+      inner = `
+        <circle r="${R}" fill="${moonSurface}"/>
+        <circle r="${R}" fill="rgba(255,255,255,0.02)" stroke="${rimColor}" stroke-width="0.5" fill-opacity="0"/>
+      `;
+    } else if (phaseIdx === 4) {
+      // Full Moon: fully lit with craters
+      inner = `
+        <circle r="${R}" fill="${litFill}"/>
+        ${makeCraters(true)}
+      `;
+    } else {
+      const rx = Math.max(2, Math.round(R * Math.abs(Math.cos(phaseIdx * Math.PI / 4))));
+      let litPath = '';
+
+      if (phaseIdx < 4) {
+        // Waxing — right side lit
+        if (phaseIdx === 1) {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,1 0,${R} A ${rx},${R} 0 1,0 0,${-R} Z`;
+        } else if (phaseIdx === 2) {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,1 0,${R} L 0,${-R} Z`;
+        } else {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,1 0,${R} A ${rx},${R} 0 0,1 0,${-R} Z`;
+        }
+      } else {
+        // Waning — left side lit
+        if (phaseIdx === 7) {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,0 0,${R} A ${rx},${R} 0 1,1 0,${-R} Z`;
+        } else if (phaseIdx === 6) {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,0 0,${R} L 0,${-R} Z`;
+        } else {
+          litPath = `M 0,${-R} A ${R},${R} 0 1,0 0,${R} A ${rx},${R} 0 0,0 0,${-R} Z`;
+        }
+      }
+
+      inner = `
+        <circle r="${R}" fill="${moonSurface}"/>
+        <path d="${litPath}" fill="${litFill}"/>
+        <path d="${litPath}" fill="transparent">
+          ${makeCraters(true)}
+        </path>
+      `;
+    }
+
+    return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
+      <circle r="${R+1}" fill="${glowColor}"/>
+      ${inner}
+    </svg>`;
+  }
+
+  /* ══════════════════════════════════
+     NAVIGATION
+  ══════════════════════════════════ */
+  window.navigate = function(idx) {
+    document.querySelectorAll('.section-page').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + idx).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', +b.dataset.section === idx);
+    });
+    document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+    state.currentSection = idx;
+
+    if (idx === 1) startOrbitAnimation();
+    else stopOrbitAnimation();
+
+    if (idx === 3) drawModel(-1);
+    if (idx === 5) renderQuiz();
+  };
+
+  /* ══════════════════════════════════
+     TOAST
+  ══════════════════════════════════ */
+  let toastTimer;
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show' + (type ? ' toast-' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 2800);
+  }
+
+  /* ══════════════════════════════════
+     SECTION COMPLETION
+  ══════════════════════════════════ */
+  function markDone(idx) {
+    if (state.sectionDone[idx]) return;
+    state.sectionDone[idx] = true;
+    const dot = document.getElementById('dot-' + idx);
+    if (dot) dot.classList.add('done');
+  }
+
+  /* ══════════════════════════════════
+     SECTION 0 — VOCABULARY
+  ══════════════════════════════════ */
+  window.flipVocab = function(i) {
+    const el = document.getElementById('vc' + i);
+    el.classList.toggle('flipped');
+    state.vocabFlipped.add(i);
+    if (state.vocabFlipped.size >= 4) {
+      markDone(0);
+      showToast('🎉 All vocabulary explored! Great work!', 'correct');
+    }
+    const hint = el.querySelector('.vocab-hint');
+    if (hint) hint.style.display = 'none';
+  };
+
+  /* ══════════════════════════════════
+     SECTION 1 — ORBIT ANIMATION
+  ══════════════════════════════════ */
+  function startOrbitAnimation() {
+    if (state.orbitFrame) return;
+    animateOrbit();
+    markDone(1);
+  }
+
+  function stopOrbitAnimation() {
+    if (state.orbitFrame) {
+      cancelAnimationFrame(state.orbitFrame);
+      state.orbitFrame = null;
+    }
+  }
+
+  window.toggleOrbit = function() {
+    state.orbitPaused = !state.orbitPaused;
+    const btn = document.getElementById('pauseOrbitBtn');
+    btn.textContent = state.orbitPaused ? '▶ Play' : '⏸ Pause';
+    if (!state.orbitPaused) animateOrbit();
+  };
+
+  function animateOrbit() {
+    const canvas = document.getElementById('orbitCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W / 2, cy = H / 2;
+    const orbitR = 130;
+    const earthR = 22;
+    const moonR = 10;
+    const sunR = 38;
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Deep space background
+      const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W,H)/1.5);
+      bg.addColorStop(0, '#0d1130');
+      bg.addColorStop(1, '#04040f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      const stars = [[40,30],[80,60],[200,20],[350,50],[420,100],[100,200],[300,150],[450,300],[30,320],[380,350],[150,370],[260,310]];
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      stars.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 1 + Math.random()*0.5, 0, Math.PI*2);
+        ctx.fill();
+      });
+
+      // Orbit path
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(77,217,245,0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // SUN
+      const sunGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, sunR);
+      sunGrad.addColorStop(0, '#fff5c0');
+      sunGrad.addColorStop(0.4, '#ffd060');
+      sunGrad.addColorStop(0.75, '#ff9820');
+      sunGrad.addColorStop(1, 'rgba(255,100,0,0)');
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunR * 1.5, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff8c0';
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunR * 0.6, 0, Math.PI*2);
+      ctx.fill();
+
+      // SUN LABEL
+      ctx.fillStyle = 'rgba(255,248,192,0.9)';
+      ctx.font = 'bold 13px "Exo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUN ☀️', cx, cy + sunR * 1.8);
+
+      // Earth position
+      const earthAngle = state.orbitAngle * 0.003;
+      const ex = cx + Math.cos(earthAngle) * orbitR;
+      const ey = cy + Math.sin(earthAngle) * orbitR;
+
+      // Earth glow
+      const eGlow = ctx.createRadialGradient(ex, ey, 0, ex, ey, earthR * 2.5);
+      eGlow.addColorStop(0, 'rgba(77,217,245,0.25)');
+      eGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = eGlow;
+      ctx.beginPath();
+      ctx.arc(ex, ey, earthR * 2.5, 0, Math.PI*2);
+      ctx.fill();
+
+      // Earth
+      const eGrad = ctx.createRadialGradient(ex - earthR*0.3, ey - earthR*0.3, 0, ex, ey, earthR);
+      eGrad.addColorStop(0, '#6ee7f7');
+      eGrad.addColorStop(0.5, '#2d7ae0');
+      eGrad.addColorStop(1, '#1a3d8a');
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(ex, ey, earthR, 0, Math.PI*2);
+      ctx.fill();
+
+      // Earth continent blobs
+      ctx.fillStyle = 'rgba(80,200,80,0.6)';
+      ctx.beginPath(); ctx.ellipse(ex-5, ey-5, 8, 6, 0.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ex+6, ey+4, 5, 8, -0.3, 0, Math.PI*2); ctx.fill();
+
+      ctx.fillStyle = '#4dd9f5';
+      ctx.font = 'bold 11px "Exo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('EARTH 🌍', ex, ey + earthR + 14);
+
+      // Moon orbit around earth (moon orbit radius)
+      const moonOrbitR = 50;
+      ctx.beginPath();
+      ctx.arc(ex, ey, moonOrbitR, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(200,191,160,0.2)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3,5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moon position
+      const moonAngle = state.orbitAngle * 0.011;
+      const mx = ex + Math.cos(moonAngle) * moonOrbitR;
+      const my = ey + Math.sin(moonAngle) * moonOrbitR;
+
+      // Moon glow
+      const mGlow = ctx.createRadialGradient(mx, my, 0, mx, my, moonR * 3);
+      mGlow.addColorStop(0, 'rgba(255,245,192,0.3)');
+      mGlow.addColorStop(1, 'transparent');
+      ctx.fillStyle = mGlow;
+      ctx.beginPath();
+      ctx.arc(mx, my, moonR * 3, 0, Math.PI*2);
+      ctx.fill();
+
+      // Moon
+      const mGrad = ctx.createRadialGradient(mx - moonR*0.3, my - moonR*0.3, 0, mx, my, moonR);
+      mGrad.addColorStop(0, '#fff5c0');
+      mGrad.addColorStop(0.6, '#e8d88a');
+      mGrad.addColorStop(1, '#c9a230');
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.arc(mx, my, moonR, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff5c0';
+      ctx.font = 'bold 10px "Exo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOON 🌙', mx, my + moonR + 12);
+
+      // Sunlight ray hint
+      const rayAngle = Math.atan2(ey - cy, ex - cx);
+      ctx.strokeStyle = 'rgba(255,245,192,0.08)';
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(rayAngle) * sunR, cy + Math.sin(rayAngle) * sunR);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Rotation indicator
+      if (!state.orbitPaused) state.orbitAngle++;
+    }
+
+    draw();
+    if (!state.orbitPaused) {
+      state.orbitFrame = requestAnimationFrame(animateOrbit);
+    }
+  }
+
+  /* ══════════════════════════════════
+     SECTION 2 — PHASES DISPLAY
+  ══════════════════════════════════ */
+  function buildPhasesGrid() {
+    const grid = document.getElementById('phasesGrid');
+    grid.innerHTML = '';
+    PHASES.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'phase-card';
+      card.innerHTML = `
+        <div class="phase-moon-svg">${moonPhaseSVG(i, 72)}</div>
+        <div class="phase-name">${p.name}</div>
+        <div class="phase-num">Phase ${i + 1}</div>
+      `;
+      card.addEventListener('click', () => selectPhase(i, card));
+      grid.appendChild(card);
+    });
+  }
+
+  function selectPhase(i, card) {
+    document.querySelectorAll('.phase-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const panel = document.getElementById('phaseDetail');
+    const p = PHASES[i];
+    document.getElementById('pdName').textContent = `${p.emoji} ${p.name}`;
+    document.getElementById('pdDesc').textContent = p.desc;
+    panel.classList.add('active');
+    showToast(`${p.emoji} ${p.name} selected!`);
+
+    // track how many phases explored
+    if (!window._phasesExplored) window._phasesExplored = new Set();
+    window._phasesExplored.add(i);
+    if (window._phasesExplored.size >= 6) markDone(2);
+  }
+
+  /* ══════════════════════════════════
+     SECTION 2 — MATCH ACTIVITY
+  ══════════════════════════════════ */
+  const MATCH_PHASES = [0, 1, 2, 4, 5, 6, 7, 3]; // order shown in rows
+
+  function buildMatchActivity() {
+    const imagesWrap = document.getElementById('matchImages');
+    const namesWrap = document.getElementById('matchNames');
+    imagesWrap.innerHTML = '';
+    namesWrap.innerHTML = '';
+    state.matchPlacements = {};
+    state.selectedChip = null;
+
+    MATCH_PHASES.forEach((pIdx, rowIdx) => {
+      const row = document.createElement('div');
+      row.className = 'match-img-row';
+      row.innerHTML = `${moonPhaseSVG(pIdx, 52)}`;
+
+      const zone = document.createElement('div');
+      zone.className = 'match-drop-zone';
+      zone.dataset.phaseIdx = pIdx;
+      zone.dataset.zoneId = 'zone-' + rowIdx;
+      zone.textContent = 'Drop here...';
+      zone.id = 'zone-' + rowIdx;
+
+      // Drag-and-drop events
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const chipId = e.dataTransfer.getData('chipId');
+        placeChip(chipId, zone);
+      });
+
+      // Touch: tap-to-place
+      zone.addEventListener('click', () => {
+        if (state.selectedChip) {
+          placeChip(state.selectedChip, zone);
+        }
+      });
+
+      row.appendChild(zone);
+      imagesWrap.appendChild(row);
+    });
+
+    // Shuffle chips
+    const shuffled = [...MATCH_PHASES].sort(() => Math.random() - 0.5);
+    shuffled.forEach((pIdx) => {
+      const chip = document.createElement('div');
+      chip.className = 'name-chip';
+      chip.id = 'chip-' + pIdx;
+      chip.dataset.phaseIdx = pIdx;
+      chip.dataset.chipId = 'chip-' + pIdx;
+      chip.textContent = PHASES[pIdx].name;
+      chip.draggable = true;
+
+      chip.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('chipId', chip.id);
+        chip.style.opacity = '0.5';
+      });
+      chip.addEventListener('dragend', () => { chip.style.opacity = ''; });
+
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('used')) return;
+        document.querySelectorAll('.name-chip').forEach(c => c.classList.remove('selected'));
+        if (state.selectedChip === chip.id) {
+          state.selectedChip = null;
+        } else {
+          chip.classList.add('selected');
+          state.selectedChip = chip.id;
+          showToast(`Selected: ${PHASES[pIdx].name} — now tap the correct Moon!`);
+        }
+      });
+
+      namesWrap.appendChild(chip);
+    });
+  }
+
+  function placeChip(chipId, zone) {
+    const chip = document.getElementById(chipId);
+    if (!chip || chip.classList.contains('used')) return;
+
+    // Remove previous chip from this zone
+    const prevChipId = state.matchPlacements[zone.id];
+    if (prevChipId) {
+      const prevChip = document.getElementById(prevChipId);
+      if (prevChip) prevChip.classList.remove('used', 'selected');
+    }
+
+    // Remove this chip from its previous zone
+    Object.keys(state.matchPlacements).forEach(zId => {
+      if (state.matchPlacements[zId] === chipId) {
+        const prevZone = document.getElementById(zId);
+        if (prevZone) { prevZone.textContent = 'Drop here...'; prevZone.classList.remove('placed', 'correct', 'incorrect'); }
+        delete state.matchPlacements[zId];
+      }
+    });
+
+    state.matchPlacements[zone.id] = chipId;
+    chip.classList.add('used');
+    chip.classList.remove('selected');
+    zone.textContent = PHASES[chip.dataset.phaseIdx].name;
+    zone.classList.add('placed');
+    zone.classList.remove('correct', 'incorrect');
+    state.selectedChip = null;
+
+    document.querySelectorAll('.name-chip').forEach(c => c.classList.remove('selected'));
+    showToast(`Placed "${PHASES[chip.dataset.phaseIdx].name}" ✓`);
+  }
+
+  window.checkMatch = function() {
+    let correct = 0;
+    MATCH_PHASES.forEach((pIdx, rowIdx) => {
+      const zone = document.getElementById('zone-' + rowIdx);
+      const chipId = state.matchPlacements[zone.id];
+      if (!chipId) { zone.classList.add('incorrect'); return; }
+      const chip = document.getElementById(chipId);
+      const placedPIdx = +chip.dataset.phaseIdx;
+      if (placedPIdx === pIdx) {
+        zone.classList.add('correct');
+        zone.classList.remove('incorrect');
+        correct++;
+      } else {
+        zone.classList.add('incorrect');
+        zone.classList.remove('correct');
+        zone.classList.add('shake');
+        setTimeout(() => zone.classList.remove('shake'), 400);
+      }
+    });
+    if (correct === 8) {
+      showToast('🌟 Perfect! All 8 phases matched correctly!', 'correct');
+      markDone(2);
+    } else {
+      showToast(`${correct}/8 correct — try again for the rest!`, 'wrong');
+    }
+  };
+
+  window.resetMatch = function() {
+    buildMatchActivity();
+    showToast('Match activity reset!');
+  };
+
+  /* ══════════════════════════════════
+     SECTION 3 — MODEL CANVAS
+  ══════════════════════════════════ */
+  function buildModelPositions() {
+    const wrap = document.getElementById('modelPositions');
+    wrap.innerHTML = '';
+    PHASES.forEach((p, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'pos-btn';
+      btn.id = 'pos-btn-' + i;
+      btn.textContent = `Pos ${i+1}`;
+      btn.addEventListener('click', () => selectModelPos(i));
+      btn.style.touchAction = 'manipulation';
+      wrap.appendChild(btn);
+    });
+  }
+
+  function selectModelPos(i) {
+    state.modelSelected = i;
+    state.modelExplored.add(i);
+    document.querySelectorAll('.pos-btn').forEach((b, idx) => {
+      b.classList.toggle('active', idx === i);
+    });
+    drawModel(i);
+    document.getElementById('mpdSvg').innerHTML = moonPhaseSVG(i, 90);
+    document.getElementById('mpdName').textContent = PHASES[i].name;
+    document.getElementById('mpdDesc').textContent = PHASES[i].desc;
+    document.getElementById('exploredCount').textContent = state.modelExplored.size;
+    showToast(`${PHASES[i].emoji} ${PHASES[i].name}`);
+    if (state.modelExplored.size >= 8) {
+      markDone(3);
+      showToast('🎉 All 8 positions explored! Amazing!', 'correct');
+    }
+    if (state.modelExplored.has(i)) {
+      const posBtn = document.getElementById('pos-btn-' + i);
+      if (posBtn) posBtn.classList.add('explored');
+    }
+  }
+
+  window.handleModelClick = function(e) {
+    const canvas = document.getElementById('modelCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const orbitR = 120;
+
+    // Find nearest position button
+    let closest = -1, closestDist = 999;
+    PHASES.forEach((_, i) => {
+      const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      const px = cx + Math.cos(angle) * orbitR;
+      const py = cy + Math.sin(angle) * orbitR;
+      const dist = Math.hypot(mx - px, my - py);
+      if (dist < closestDist) { closestDist = dist; closest = i; }
+    });
+    if (closestDist < 35 && closest >= 0) selectModelPos(closest);
+  };
+
+  function drawModel(selected) {
+    const canvas = document.getElementById('modelCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W/2, cy = H/2;
+    const orbitR = 120;
+    const earthR = 26;
+    const moonPosR = 14;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W/1.5);
+    bg.addColorStop(0, '#0d1130');
+    bg.addColorStop(1, '#04040f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stars
+    [[30,25],[90,40],[200,15],[280,55],[320,30],[40,280],[340,300],[260,320],[160,340],[70,180],[310,200],[200,200]].forEach(([x,y]) => {
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + Math.random()*0.4) + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, 1 + Math.random(), 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    // Sunlight direction label (left side = sun)
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,248,192,0.7)';
+    ctx.font = 'bold 11px "Exo 2", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('SUNLIGHT →', 8, cy - 5);
+    ctx.fillText('☀️', 8, cy + 14);
+    ctx.restore();
+
+    // Sunlight rays gradient
+    const rayGrad = ctx.createLinearGradient(0, 0, W, 0);
+    rayGrad.addColorStop(0, 'rgba(255,245,192,0.15)');
+    rayGrad.addColorStop(0.5, 'rgba(255,245,192,0.04)');
+    rayGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rayGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Orbit circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, orbitR, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(77,217,245,0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5,7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Earth
+    const eGrad = ctx.createRadialGradient(cx - 8, cy - 8, 0, cx, cy, earthR);
+    eGrad.addColorStop(0, '#6ee7f7');
+    eGrad.addColorStop(0.5, '#2d7ae0');
+    eGrad.addColorStop(1, '#1a3d8a');
+    ctx.fillStyle = eGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthR, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(80,200,80,0.6)';
+    ctx.beginPath(); ctx.ellipse(cx-7, cy-5, 8, 6, 0.4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+8, cy+5, 5, 7, -0.3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#4dd9f5';
+    ctx.font = 'bold 10px "Exo 2", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EARTH', cx, cy + earthR + 13);
+
+    // Draw 8 Moon positions
+    PHASES.forEach((p, i) => {
+      const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      const px = cx + Math.cos(angle) * orbitR;
+      const py = cy + Math.sin(angle) * orbitR;
+      const isSelected = i === selected;
+      const isExplored = state.modelExplored.has(i);
+
+      // Position label
+      ctx.fillStyle = isSelected ? '#f5c842' : (isExplored ? '#34d399' : 'rgba(255,255,255,0.5)');
+      ctx.font = 'bold 10px "Exo 2", sans-serif';
+      ctx.textAlign = 'center';
+      const lx = cx + Math.cos(angle) * (orbitR + 26);
+      const ly = cy + Math.sin(angle) * (orbitR + 26) + 4;
+      ctx.fillText(i + 1, lx, ly);
+
+      // Moon body at position
+      if (isSelected) {
+        // Glow ring
+        const glow = ctx.createRadialGradient(px, py, 0, px, py, moonPosR * 3);
+        glow.addColorStop(0, 'rgba(245,200,66,0.4)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(px, py, moonPosR * 3, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Draw mini moon phase
+      drawMiniMoonPhase(ctx, px, py, moonPosR, i, isSelected);
+    });
+
+    // Observer eye (bottom of Earth)
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '16px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('👁️', cx, cy + 8);
+  }
+
+  function drawMiniMoonPhase(ctx, x, y, R, phaseIdx, selected) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const dark = '#1a1225';
+    const lit = '#fff5c0';
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI*2);
+    ctx.fillStyle = dark;
+    ctx.fill();
+
+    if (phaseIdx === 4) {
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI*2);
+      ctx.fillStyle = lit;
+      ctx.fill();
+    } else if (phaseIdx !== 0) {
+      const rx = Math.max(1, Math.round(R * Math.abs(Math.cos(phaseIdx * Math.PI / 4))));
+      ctx.beginPath();
+      if (phaseIdx < 4) {
+        if (phaseIdx === 1) {
+          ctx.arc(0, -R, R, Math.PI*2, Math.PI, false);
+          // approximate with filled right half minus ellipse
+        }
+      }
+      // Use clipping path approach
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI*2);
+      ctx.clip();
+
+      // Lit portion
+      ctx.fillStyle = lit;
+      if (phaseIdx < 4) {
+        // Waxing - right lit
+        ctx.beginPath();
+        ctx.arc(0, 0, R, -Math.PI/2, Math.PI/2, false); // right semicircle
+        ctx.closePath();
+        ctx.fill();
+        if (phaseIdx < 2) {
+          // Crescent: cover with dark ellipse
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.ellipse(-rx/2, 0, rx + R/2, R, 0, 0, Math.PI*2);
+          ctx.fill();
+        } else if (phaseIdx > 2) {
+          // Gibbous: add more lit on left
+          ctx.fillStyle = lit;
+          ctx.beginPath();
+          ctx.ellipse(rx/4, 0, rx/2 + R/4, R, 0, 0, Math.PI*2);
+          ctx.fill();
+        }
+      } else {
+        // Waning - left lit
+        ctx.beginPath();
+        ctx.arc(0, 0, R, Math.PI/2, -Math.PI/2, false); // left semicircle
+        ctx.closePath();
+        ctx.fill();
+        if (phaseIdx > 6) {
+          // Waning crescent: cover with dark
+          ctx.fillStyle = dark;
+          ctx.beginPath();
+          ctx.ellipse(rx/2, 0, rx + R/2, R, 0, 0, Math.PI*2);
+          ctx.fill();
+        } else if (phaseIdx < 6) {
+          // Waning gibbous: add lit
+          ctx.fillStyle = lit;
+          ctx.beginPath();
+          ctx.ellipse(-rx/4, 0, rx/2 + R/4, R, 0, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    if (selected) {
+      ctx.strokeStyle = '#f5c842';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 2, 0, Math.PI*2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  /* ══════════════════════════════════
+     SECTION 4 — OBSERVATION TABLE
+  ══════════════════════════════════ */
+  function buildObsTable() {
+    const tbody = document.getElementById('obsTableBody');
+    tbody.innerHTML = '';
+    const litLabels = ['None — dark sky', 'Right (tiny sliver)', 'Right half', 'Right (most)', 'Fully lit!', 'Left (most)', 'Left half', 'Left (tiny sliver)'];
+    PHASES.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="pos-cell">Position ${i + 1}</td>
+        <td class="moon-cell">${moonPhaseSVG(i, 52)}</td>
+        <td>
+          <select class="phase-select" id="obs-select-${i}" data-phase="${i}">
+            <option value="">— Choose phase —</option>
+            ${PHASES.map((pp, j) => `<option value="${j}">${pp.name}</option>`).join('')}
+          </select>
+        </td>
+        <td style="font-size:12px; color:var(--text-dim);">${litLabels[i]}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.checkObsTable = function() {
+    let correct = 0;
+    let total = 0;
+    PHASES.forEach((_, i) => {
+      const sel = document.getElementById('obs-select-' + i);
+      if (sel.value === '') return;
+      total++;
+      sel.classList.remove('correct-ans', 'wrong-ans');
+      if (+sel.value === i) {
+        sel.classList.add('correct-ans');
+        correct++;
+      } else {
+        sel.classList.add('wrong-ans');
+      }
+    });
+    const scoreDiv = document.getElementById('obsScore');
+    if (total === 0) {
+      showToast('Please fill in some answers first!');
+      return;
+    }
+    scoreDiv.style.display = 'block';
+    if (correct === 8) {
+      scoreDiv.style.background = 'rgba(52,211,153,0.1)';
+      scoreDiv.style.border = '1px solid rgba(52,211,153,0.3)';
+      scoreDiv.style.color = 'var(--green)';
+      scoreDiv.textContent = `🌟 Perfect! All 8 phases identified correctly! You are a Moon expert!`;
+      markDone(4);
+      showToast('🌟 Observation table complete!', 'correct');
+    } else {
+      scoreDiv.style.background = 'rgba(251,146,60,0.08)';
+      scoreDiv.style.border = '1px solid rgba(251,146,60,0.25)';
+      scoreDiv.style.color = 'var(--orange)';
+      scoreDiv.textContent = `✅ ${correct}/${total} correct so far — check the red ones and try again!`;
+      showToast(`${correct}/${total} correct — keep trying!`);
+    }
+  };
+
+  window.resetObsTable = function() {
+    PHASES.forEach((_, i) => {
+      const sel = document.getElementById('obs-select-' + i);
+      if (sel) { sel.value = ''; sel.classList.remove('correct-ans', 'wrong-ans'); }
+    });
+    document.getElementById('obsScore').style.display = 'none';
+    showToast('Table reset!');
+  };
+
+  /* ══════════════════════════════════
+     SECTION 5 — QUIZ
+  ══════════════════════════════════ */
+  const QUIZ = [
+    {
+      q: 'The Moon makes its own light. Is this true or false?',
+      opts: ['True — the Moon glows on its own', 'False — the Moon reflects light from the Sun', 'True — the Moon is a small star', 'False — the Moon gets light from the Earth'],
+      correct: 1,
+      explain: 'The Moon does NOT make its own light! It reflects (bounces back) the light it receives from the Sun. That is why we can see it at night!'
+    },
+    {
+      q: 'How long does the Moon take to orbit (travel around) the Earth?',
+      opts: ['7 days (one week)', '365 days (one year)', '28 days (about one month)', '24 hours (one day)'],
+      correct: 2,
+      explain: 'The Moon takes about 28 days to complete one full orbit around the Earth. This is why we see a full cycle of Moon phases approximately every month!'
+    },
+    {
+      q: 'What is the name of the phase when we can see the WHOLE lit face of the Moon?',
+      opts: ['New Moon', 'First Quarter', 'Waxing Gibbous', 'Full Moon'],
+      correct: 3,
+      explain: 'A Full Moon happens when the Earth is between the Sun and the Moon. We can see the entire lit face of the Moon, making it look like a bright complete circle!'
+    },
+    {
+      q: 'During a New Moon, what do we see in the night sky?',
+      opts: ['A very bright full circle', 'Nothing — the Moon is not visible', 'A thin crescent on the left', 'The Moon rises in the west'],
+      correct: 1,
+      explain: 'During a New Moon, the lit side of the Moon faces away from Earth, so we cannot see it in the night sky! The sky looks very dark.'
+    },
+    {
+      q: 'What does the word "waxing" mean when describing Moon phases?',
+      opts: ['The lit part is getting smaller', 'The Moon is turning red', 'The lit part is getting bigger', 'The Moon is moving away from Earth'],
+      correct: 2,
+      explain: '"Waxing" means the visible lit part of the Moon is growing bigger each night. "Waning" is the opposite — it means the lit part is getting smaller!'
+    },
+    {
+      q: 'During the First Quarter phase, which side of the Moon do we see lit?',
+      opts: ['The left side', 'The right side', 'All of it is lit', 'None of it is lit'],
+      correct: 1,
+      explain: 'During the First Quarter phase, the right half of the Moon is lit up. We can see exactly half of the Moon\'s lit side from Earth.'
+    },
+    {
+      q: 'Why does the Moon appear to change shape from Earth?',
+      opts: [
+        'Clouds cover different parts of the Moon',
+        'The Moon actually changes its shape',
+        'We see different amounts of the sunlit side as the Moon orbits Earth',
+        'The Sun moves around the Moon'
+      ],
+      correct: 2,
+      explain: 'The Moon never actually changes shape — it is always a sphere! As the Moon orbits Earth, we see different amounts of the sunlit half. This gives us the different phase shapes!'
+    },
+  ];
+
+  let quizState = { idx: 0, score: 0, answered: false };
+
+  function renderQuiz() {
+    if (quizState.idx >= QUIZ.length) {
+      renderQuizScore();
+      return;
+    }
+    const q = QUIZ[quizState.idx];
+    const body = document.getElementById('quizBody');
+    const pct = (quizState.idx / QUIZ.length) * 100;
+    document.getElementById('quizProgressFill').style.width = pct + '%';
+
+    body.innerHTML = `
+      <div class="quiz-q-num">Question ${quizState.idx + 1} of ${QUIZ.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options" id="quizOpts">
+        ${q.opts.map((o, i) => `
+          <div class="quiz-opt" id="qopt-${i}" onclick="selectQuizOpt(${i})">
+            <div class="opt-letter">${['A','B','C','D'][i]}</div>
+            <div>${o}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav" id="quizNav" style="display:none;">
+        <button class="btn btn-gold" onclick="nextQuizQ()">Next Question →</button>
+      </div>
+    `;
+    quizState.answered = false;
+  }
+
+  window.selectQuizOpt = function(i) {
+    if (quizState.answered) return;
+    quizState.answered = true;
+    const q = QUIZ[quizState.idx];
+    const opts = document.querySelectorAll('.quiz-opt');
+    opts.forEach((o, idx) => {
+      o.classList.add('disabled');
+      if (idx === q.correct) o.classList.add('correct');
+    });
+    const fb = document.getElementById('quizFeedback');
+    if (i === q.correct) {
+      opts[i].classList.add('correct');
+      fb.className = 'quiz-feedback show correct';
+      fb.textContent = '✅ Correct! ' + q.explain;
+      quizState.score++;
+      showToast('⭐ Correct!', 'correct');
+    } else {
+      opts[i].classList.add('wrong');
+      fb.className = 'quiz-feedback show wrong';
+      fb.textContent = '❌ Not quite. ' + q.explain;
+      showToast('❌ Try to remember this!', 'wrong');
+    }
+    document.getElementById('quizNav').style.display = 'flex';
+    document.getElementById('quizProgressFill').style.width = ((quizState.idx + 1) / QUIZ.length * 100) + '%';
+  };
+
+  window.nextQuizQ = function() {
+    quizState.idx++;
+    renderQuiz();
+  };
+
+  function renderQuizScore() {
+    const body = document.getElementById('quizBody');
+    document.getElementById('quizProgressFill').style.width = '100%';
+    const pct = Math.round(quizState.score / QUIZ.length * 100);
+    const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : '⭐';
+    const msgs = {
+      90: 'Incredible! You are a true Moon scientist! 🚀🌙',
+      70: 'Great job! You really understand Moon phases! 🌟',
+      0: 'Good effort! Review the lesson and try again — you can do it! 💪'
+    };
+    const msg = pct >= 90 ? msgs[90] : pct >= 70 ? msgs[70] : msgs[0];
+    body.innerHTML = `
+      <div class="quiz-score-card">
+        <span class="quiz-score-big">${quizState.score}/${QUIZ.length}</span>
+        <div class="quiz-score-label">You answered ${quizState.score} questions correctly!</div>
+        <div class="quiz-score-stars">${stars}</div>
+        <div class="quiz-score-msg">${msg}</div>
+        <button class="btn btn-gold" onclick="restartQuiz()">🔄 Try Again</button>
+      </div>
+    `;
+    markDone(5);
+    showToast(`Quiz complete! ${quizState.score}/${QUIZ.length} ⭐`, 'correct');
+  }
+
+  window.restartQuiz = function() {
+    quizState = { idx: 0, score: 0, answered: false };
+    renderQuiz();
+  };
+
+  /* ══════════════════════════════════
+     INIT
+  ══════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', () => {
+    buildPhasesGrid();
+    buildMatchActivity();
+    buildModelPositions();
+    buildObsTable();
+    drawModel(-1);
+    // Draw placeholder on model canvas
+    const modelCanvas = document.getElementById('modelCanvas');
+    if (modelCanvas) drawModel(-1);
+  });
+
+})();
+</script>
+</body>
+</html>
